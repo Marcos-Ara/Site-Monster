@@ -1,0 +1,657 @@
+body.has-wiki-music-player {
+    padding-bottom: 158px;
+}
+
+body.has-wiki-music-player-collapsed {
+    padding-bottom: 84px;
+}
+
+.wiki-music-player,
+.wiki-music-player * {
+    box-sizing: border-box;
+}
+
+.wiki-music-player {
+    --music-accent: #ff9e42;
+    --music-muted: #a7adba;
+    position: fixed;
+    z-index: 9999;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: min(1020px, calc(100vw - 24px));
+    padding: 7px 17px 14px;
+    overflow: hidden;
+    color: #f7f8fb;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at 5% 0%, rgba(255, 158, 66, .14), transparent 36%),
+        linear-gradient(115deg, rgba(22, 25, 32, .97), rgba(15, 19, 27, .97) 54%, rgba(27, 22, 31, .97));
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .48), 0 2px 10px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .07);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    font-family: inherit;
+    transform: translateX(-50%);
+}
+
+.wiki-music-player::before {
+    position: absolute;
+    z-index: 0;
+    top: -85px;
+    left: -10%;
+    width: 38%;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 146, 63, .17), transparent 72%);
+    content: "";
+    pointer-events: none;
+    animation: wiki-music-glow 12s ease-in-out infinite alternate;
+}
+
+.wiki-music-player > * {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.wiki-music-player__handle {
+    display: flex !important;
+    flex: 0 0 17px !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    height: 17px;
+    padding: 0 8px !important;
+    color: rgba(231, 234, 241, .72) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    font: inherit;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .2s ease, background .2s ease;
+}
+
+.wiki-music-player__handle:hover,
+.wiki-music-player__handle:focus-visible {
+    color: #fff !important;
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+.wiki-music-player__handle-line {
+    width: 24px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 190, 137, .8);
+    box-shadow: 0 0 10px rgba(255, 158, 66, .28);
+}
+
+.wiki-music-player__handle svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    transition: transform .22s ease;
+}
+
+.wiki-music-player__mini-mark {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(255, 190, 137, .35);
+    border-radius: 50%;
+    background: rgba(255, 158, 66, .12);
+}
+
+.wiki-music-player__mini-mark i {
+    display: block;
+    width: 2px;
+    height: 8px;
+    border-radius: 4px;
+    background: #ffc28e;
+    transform: scaleY(.6);
+}
+
+.wiki-music-player__mini-mark i:nth-child(2),
+.wiki-music-player__mini-mark i:nth-child(4) {
+    height: 13px;
+}
+
+.wiki-music-player__mini-mark i:nth-child(3) {
+    height: 17px;
+}
+
+.wiki-music-player.is-playing .wiki-music-player__mini-mark i {
+    animation: wiki-music-wave .78s ease-in-out infinite alternate;
+}
+
+.wiki-music-player.is-playing .wiki-music-player__mini-mark i:nth-child(2) { animation-delay: -.35s; }
+.wiki-music-player.is-playing .wiki-music-player__mini-mark i:nth-child(3) { animation-delay: -.62s; }
+.wiki-music-player.is-playing .wiki-music-player__mini-mark i:nth-child(4) { animation-delay: -.2s; }
+.wiki-music-player.is-playing .wiki-music-player__mini-mark i:nth-child(5) { animation-delay: -.48s; }
+
+.wiki-music-player.is-collapsed .wiki-music-player__handle svg {
+    transform: rotate(180deg);
+}
+
+.wiki-music-player__body {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.05fr) minmax(170px, 1.25fr) auto minmax(145px, .68fr);
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.wiki-music-player__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.wiki-music-player__mark {
+    display: flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 178, 105, .24);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(255, 158, 66, .18), rgba(105, 79, 143, .16));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 5px 16px rgba(0, 0, 0, .2);
+}
+
+.wiki-music-player__mark span {
+    display: block;
+    width: 3px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ffd7ae, var(--music-accent));
+    transform: scaleY(.56);
+    transition: transform .25s ease;
+}
+
+.wiki-music-player__mark span:nth-child(2),
+.wiki-music-player__mark span:nth-child(4) {
+    height: 17px;
+}
+
+.wiki-music-player__mark span:nth-child(3) {
+    height: 23px;
+}
+
+.wiki-music-player.is-playing .wiki-music-player__mark span {
+    animation: wiki-music-wave .78s ease-in-out infinite alternate;
+}
+
+.wiki-music-player.is-playing .wiki-music-player__mark span:nth-child(2) { animation-delay: -.35s; }
+.wiki-music-player.is-playing .wiki-music-player__mark span:nth-child(3) { animation-delay: -.62s; }
+.wiki-music-player.is-playing .wiki-music-player__mark span:nth-child(4) { animation-delay: -.2s; }
+.wiki-music-player.is-playing .wiki-music-player__mark span:nth-child(5) { animation-delay: -.48s; }
+
+.wiki-music-player__track-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.wiki-music-player__eyebrow {
+    color: #ffbc80;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    line-height: 1.2;
+}
+
+.wiki-music-player__title {
+    overflow: hidden;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wiki-music-player__artist {
+    overflow: hidden;
+    color: var(--music-muted);
+    font-size: 11px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wiki-music-player__timeline {
+    min-width: 0;
+}
+
+.wiki-music-player__times {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+    color: #aeb4c0;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.wiki-music-player__range {
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    accent-color: var(--music-accent);
+}
+
+.wiki-music-player__range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255, 158, 66, .8), rgba(255, 255, 255, .24));
+}
+
+.wiki-music-player__range::-moz-range-track {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255, 158, 66, .8), rgba(255, 255, 255, .24));
+}
+
+.wiki-music-player__range::-webkit-slider-thumb {
+    width: 11px;
+    height: 11px;
+    margin-top: -3.5px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--music-accent);
+    box-shadow: 0 0 0 3px rgba(255, 158, 66, .16);
+}
+
+.wiki-music-player__range::-moz-range-thumb {
+    width: 8px;
+    height: 8px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--music-accent);
+    box-shadow: 0 0 0 3px rgba(255, 158, 66, .16);
+}
+
+.wiki-music-player__transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.wiki-music-player button {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wiki-music-player__icon-button {
+    width: 31px;
+    height: 34px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #d9dce3 !important;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.wiki-music-player__icon-button:hover,
+.wiki-music-player__icon-button:focus-visible {
+    color: #fff !important;
+    background: rgba(255, 255, 255, .09) !important;
+}
+
+.wiki-music-player__icon-button:active,
+.wiki-music-player__play:active {
+    transform: scale(.94);
+}
+
+.wiki-music-player__icon-button svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.wiki-music-player__repeat svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.wiki-music-player__repeat.is-active {
+    color: #ffb36e !important;
+}
+
+.wiki-music-player__play {
+    width: 42px;
+    height: 42px;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, .55) !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    color: #17191f !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .25);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.wiki-music-player__play:hover,
+.wiki-music-player__play:focus-visible {
+    background: #ffe1c8 !important;
+    box-shadow: 0 0 0 4px rgba(255, 158, 66, .15), 0 5px 20px rgba(0, 0, 0, .3);
+}
+
+.wiki-music-player__play svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.wiki-music-player__play .icon-pause,
+.wiki-music-player.is-playing .wiki-music-player__play .icon-play {
+    display: none;
+}
+
+.wiki-music-player.is-playing .wiki-music-player__play .icon-pause {
+    display: block;
+}
+
+.wiki-music-player__volume-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.wiki-music-player__mute svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+}
+
+.wiki-music-player__mute .icon-muted,
+.wiki-music-player.is-muted .wiki-music-player__mute .icon-volume {
+    display: none;
+}
+
+.wiki-music-player.is-muted .wiki-music-player__mute .icon-muted {
+    display: block;
+    color: #ffbc80;
+}
+
+.wiki-music-player__message,
+.wiki-music-player__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.wiki-music-player :focus-visible {
+    outline: 2px solid #ffd0a7;
+    outline-offset: 3px;
+}
+
+.wiki-music-player audio {
+    display: none;
+}
+
+.wiki-music-player.is-collapsed {
+    left: auto;
+    right: 12px;
+    width: 62px;
+    min-width: 62px;
+    height: 62px;
+    padding: 0;
+    gap: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transform: none;
+}
+
+.wiki-music-player.is-collapsed::before {
+    top: -24px;
+    left: -16px;
+    width: 92px;
+    height: 92px;
+}
+
+.wiki-music-player.is-collapsed .wiki-music-player__handle {
+    flex: 0 0 60px !important;
+    width: 60px;
+    height: 60px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+}
+
+.wiki-music-player.is-collapsed .wiki-music-player__handle-line,
+.wiki-music-player.is-collapsed [data-collapse-label],
+.wiki-music-player.is-collapsed .wiki-music-player__handle svg {
+    display: none;
+}
+
+.wiki-music-player.is-collapsed .wiki-music-player__mini-mark {
+    display: flex;
+}
+
+.wiki-music-player.is-collapsed .wiki-music-player__body {
+    display: none;
+}
+
+@keyframes wiki-music-wave {
+    from { transform: scaleY(.35); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes wiki-music-glow {
+    from { transform: translateX(-8%) scale(.8); opacity: .65; }
+    to { transform: translateX(180%) scale(1.2); opacity: 1; }
+}
+
+@media (max-width: 900px) {
+    body.has-wiki-music-player {
+        padding-bottom: 175px;
+    }
+
+    body.has-wiki-music-player-collapsed {
+        padding-bottom: 84px;
+    }
+
+    .wiki-music-player {
+        width: min(760px, calc(100vw - 18px));
+        padding-inline: 14px;
+    }
+
+    .wiki-music-player__body {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 14px;
+    }
+
+    .wiki-music-player__identity {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .wiki-music-player__transport {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .wiki-music-player__timeline {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .wiki-music-player__volume-wrap {
+        grid-column: 2;
+        grid-row: 2;
+        width: 145px;
+    }
+
+}
+
+@media (max-width: 560px) {
+    body.has-wiki-music-player {
+        padding-bottom: 190px;
+    }
+
+    .wiki-music-player {
+        width: calc(100vw - 14px);
+        padding: 7px 10px 12px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        border-radius: 18px;
+    }
+
+    .wiki-music-player__body {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 8px;
+    }
+
+    .wiki-music-player__identity {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        gap: 9px;
+    }
+
+    .wiki-music-player__mark {
+        flex-basis: 37px;
+        width: 37px;
+        height: 37px;
+        border-radius: 12px;
+    }
+
+    .wiki-music-player__eyebrow {
+        font-size: 8px;
+    }
+
+    .wiki-music-player__title {
+        font-size: 12px;
+    }
+
+    .wiki-music-player__artist {
+        font-size: 10px;
+    }
+
+    .wiki-music-player__transport {
+        grid-column: 1;
+        grid-row: 2;
+        justify-content: flex-start;
+        gap: 3px;
+    }
+
+    .wiki-music-player__icon-button {
+        width: 27px;
+        height: 32px;
+    }
+
+    .wiki-music-player__play {
+        width: 37px;
+        height: 37px;
+    }
+
+    .wiki-music-player__timeline {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    .wiki-music-player__volume-wrap {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        width: min(142px, 100%);
+        gap: 5px;
+    }
+
+}
+
+@media (max-width: 360px) {
+    .wiki-music-player.is-collapsed {
+        right: 8px;
+    }
+
+    .wiki-music-player__body {
+        gap: 6px 5px;
+    }
+
+    .wiki-music-player__transport {
+        gap: 1px;
+    }
+
+    .wiki-music-player__icon-button {
+        width: 24px;
+    }
+
+    .wiki-music-player__play {
+        width: 35px;
+        height: 35px;
+    }
+
+    .wiki-music-player__volume-wrap {
+        width: min(125px, 100%);
+    }
+
+    .wiki-music-player__mute {
+        width: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wiki-music-player::before,
+    .wiki-music-player.is-playing .wiki-music-player__mark span {
+        animation: none;
+    }
+
+    .wiki-music-player.is-playing .wiki-music-player__mini-mark i {
+        animation: none;
+    }
+
+    .wiki-music-player *,
+    .wiki-music-player *::before,
+    .wiki-music-player *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
